@@ -1,9 +1,9 @@
 "use client";
 
 import type { PersonalizedPlan } from "@/lib/personalized";
-import { resultKey, setCount, type SavedPlan, type SavedResults } from "@/lib/results";
+import type { SavedPlan, SavedResults } from "@/lib/results";
 import { sameDayIn } from "@/lib/days";
-import { dayKey, type Block, type DaySelection, type WeekSummary } from "@/lib/types";
+import { dayKey, resultKey, setCount, type Block, type DaySelection, type WeekSummary } from "@/lib/types";
 import { Chips } from "./Chips";
 import { DaySwipe, useDaySelection } from "./DayNav";
 import { DayTitle } from "./DayTitle";
@@ -13,6 +13,9 @@ import { SetLogger } from "./SetLogger";
 import { StreakBar, type StreakSummary } from "./StreakBar";
 import { BACK, FORWARD } from "./transitions";
 import { WorkoutBlocks } from "./WorkoutBlocks";
+
+/** Block A is the warm-up: loading it is optional, so it doesn't count towards the day's progress. */
+const isWarmUp = (block: Block) => block.title === "A";
 
 /** Logged and prescribed series of a block. */
 function blockSeries(block: Block, saved: SavedResults) {
@@ -25,7 +28,7 @@ function blockSeries(block: Block, saved: SavedResults) {
 /** "3/8" logged series of the block in a ring that fills, glowing once every prescribed series is in. */
 function BlockProgress({ block, saved }: { block: Block; saved: SavedResults }) {
   const { done, total } = blockSeries(block, saved);
-  if (!total) return null;
+  if (!total || isWarmUp(block)) return null;
   return <BlockRing done={done} total={total} />;
 }
 
@@ -47,7 +50,7 @@ export function PersonalizedView({ plan, saved, streak }: { plan: PersonalizedPl
   const goTo = (target: DaySelection) => select(target, indexOf(target) > at ? FORWARD : BACK);
 
   if (!workout) return null;
-  const series = workout.blocks.map((block) => blockSeries(block, savedDay.sets)).filter(({ total }) => total > 0);
+  const series = workout.blocks.filter((block) => !isWarmUp(block)).map((block) => blockSeries(block, savedDay.sets)).filter(({ total }) => total > 0);
   const progress = {
     done: series.reduce((sum, s) => sum + s.done, 0),
     total: series.reduce((sum, s) => sum + s.total, 0),

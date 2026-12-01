@@ -33,5 +33,12 @@ export const dayKey = ({ week, day }: DaySelection) => `${week}|${day}`;
 // MI_PLANIFICACION has 6 SERIE groups (Carga + Reps, columns I–T).
 // Lives here, not in results.ts, so client components can use it without bundling the Sheets client.
 export const MAX_SETS = 6;
+/** Key of an exercise in SavedResults (here, like MAX_SETS, for client components). */
+export const resultKey = (exerciseName: string | undefined) => (exerciseName ?? "").trim().toUpperCase().replace(/\s+/g, " ");
+/** How many set rows to show: the prescribed SERIES, between 1 and 6. */
+export function setCount(sets: string | undefined): number {
+  const count = parseInt(sets ?? "", 10);
+  return Number.isFinite(count) ? Math.min(Math.max(count, 1), MAX_SETS) : 1;
+}
 /** Longest note the athlete can leave on an exercise (NOTAS ALUMNO). */
 export const MAX_NOTE_LENGTH = 500;

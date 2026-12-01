@@ -416,7 +416,7 @@ function RunningClock({ config, minimized, onMinimize, onExpand, onEnd }: ClockP
 
   // While the workout is on, leaving the sheet docks it at the bottom; once over, it goes away.
   return (
-    <Sheet label="Timer en curso" onDismiss={state.done ? onEnd : onMinimize} className={`px-5 pt-4 transition-colors ${background}`}>
+    <Sheet label="Timer en curso" fullLandscape onDismiss={state.done ? onEnd : onMinimize} className={`px-5 pt-4 transition-colors short:pt-3 short:pb-[max(0.5rem,env(safe-area-inset-bottom))] ${background}`}>
       <div className="flex items-center justify-between gap-3">
         <span className="font-display text-lg font-bold tracking-widest uppercase opacity-70">{MODES.find((m) => m.mode === config.mode)?.label}</span>
         {!state.done && (
@@ -430,9 +430,10 @@ function RunningClock({ config, minimized, onMinimize, onExpand, onEnd }: ClockP
           </button>
         )}
       </div>
-      <div className="mt-3 flex justify-end font-display font-bold tracking-widest uppercase">
+      {/* On its side the counters sit in the header row, leaving the height to the clock. */}
+      <div className="mt-3 flex justify-end font-display font-bold tracking-widest uppercase short:-mt-10 short:h-10 short:items-center short:justify-center">
         {!state.done && (
-          <span className="flex flex-col items-end tabular-nums">
+          <span className="flex flex-col items-end tabular-nums short:flex-row short:items-baseline short:gap-4">
             {groups && groups > 1 && (
               <span className="text-lg opacity-80">
                 Grupo {group}
@@ -460,7 +461,7 @@ function RunningClock({ config, minimized, onMinimize, onExpand, onEnd }: ClockP
         <p className="font-display text-4xl font-extrabold tracking-[0.2em] uppercase short:text-2xl">
           {state.done ? "¡Terminado!" : PHASE_LABEL[state.segment.phase]}
         </p>
-        <p className="font-display text-[clamp(6rem,30vw,14rem)] leading-none font-extrabold tabular-nums short:text-[clamp(4rem,32dvh,9rem)]" aria-live="off">
+        <p className="font-display text-[clamp(6rem,30vw,14rem)] leading-none font-extrabold tabular-nums short:text-[min(40dvh,24vw)]" aria-live="off">
           {display}
         </p>
         {!state.done && (state.segment.phase === "setRest" || state.segment.phase === "groupRest") && (
@@ -500,7 +501,7 @@ function RunningClock({ config, minimized, onMinimize, onExpand, onEnd }: ClockP
           <button
             type="button"
             onClick={() => jumpTo(state.index + 1)}
-            className={`h-12 flex-1 rounded-xl font-display text-lg font-bold tracking-wider uppercase ${openEnded ? "bg-background text-foreground" : "bg-black/15"}`}
+            className={`h-12 flex-1 rounded-xl font-display text-lg font-bold tracking-wider uppercase short:h-10 ${openEnded ? "bg-background text-foreground" : "bg-black/15"}`}
           >
             Siguiente ⏭
           </button>
@@ -551,7 +552,7 @@ export function Timer({ initial, onClose, ...clock }: TimerProps) {
   if (runId !== null) return <RunningClock key={runId} config={config} onEnd={onClose} {...clock} />;
 
   return (
-    <Sheet label="Timer" onDismiss={onClose} className="gap-4 bg-background px-4 pt-5">
+    <Sheet label="Timer" fullLandscape onDismiss={onClose} className="gap-4 bg-background px-4 pt-5">
       <div className="flex items-start justify-between gap-3">
         <DayTitle eyebrow="Reloj" title="Timer" />
         <button

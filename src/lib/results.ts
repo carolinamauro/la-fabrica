@@ -1,9 +1,9 @@
 import type { Athlete } from "./athletes";
 import { buildWorkout, MI_FIRST_ROW, MI_RANGE, parsePlanRows, PLAN_RANGE } from "./personalized";
 import { appendRows, readRange, writeCells } from "./sheets";
-import { dayKey, MAX_NOTE_LENGTH, MAX_SETS, type DaySelection, type Exercise } from "./types";
+import { dayKey, MAX_NOTE_LENGTH, MAX_SETS, resultKey, setCount, type DaySelection, type Exercise } from "./types";
 
-export { MAX_SETS };
+export { MAX_SETS, resultKey, setCount };
 
 // Results log read by the coach's DASHBOARD and HISTORIAL tabs (and the app's Historial, which
 // shares this cache key so a save shows up there right away).
@@ -27,9 +27,6 @@ const RM_TARGET = "RM";
 
 const label = (value: string | undefined) => (value ?? "").trim().toUpperCase().replace(/\s+/g, " ");
 
-/** Key of an exercise in SavedResults. */
-export const resultKey = (exerciseName: string) => label(exerciseName);
-
 /** "97,50 KG" (MI_PLANIFICACION's format), "97.5" or "97,5" → 97.5. */
 function toNumber(value: string | undefined): number | undefined {
   const raw = (value ?? "").trim().replace(/\s*kg$/i, "").replace(",", ".");
@@ -44,12 +41,6 @@ export const estimateOneRepMax = (load: number, reps: number) => load * (1 + rep
 
 /** Estimated 1RM (Epley), as the sheet already stores it. */
 export const epley = (load: number, reps: number) => round(estimateOneRepMax(load, reps), 1);
-
-/** How many set rows to show: the prescribed SERIES, between 1 and 6. */
-export function setCount(sets: string | undefined): number {
-  const count = parseInt(sets ?? "", 10);
-  return Number.isFinite(count) ? Math.min(Math.max(count, 1), MAX_SETS) : 1;
-}
 
 function headerIndex(header: string[]) {
   return (name: string) => header.findIndex((h) => label(h) === name);

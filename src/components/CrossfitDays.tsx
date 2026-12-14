@@ -10,10 +10,7 @@ import { homeHref, prettyLabel } from "./format";
 import { SetLogger } from "./SetLogger";
 import { BACK, FORWARD } from "./transitions";
 import { WodLogger } from "./WodLogger";
-import { WorkoutBlocks } from "./WorkoutBlocks";
-
-// CrossFit plans are shared, so the calculator starts without an RM and saves none.
-export const CROSSFIT_CALCULATOR = { bestLoads: {}, canSave: false };
+import { CROSSFIT_CALCULATOR, WorkoutBlocks } from "./WorkoutBlocks";
 
 /**
  * The series logger on each lift and the result logger on each WOD of the day, with what the

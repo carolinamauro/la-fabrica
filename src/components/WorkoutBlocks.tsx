@@ -18,6 +18,10 @@ type RenderAside = (block: Block) => ReactNode;
  */
 export type CalculatorOptions = { bestLoads: Record<string, number>; canSave: boolean };
 
+// CrossFit plans are shared, so the calculator starts without an RM and saves none. Lives here, not
+// in the client CrossfitDays.tsx, so server components (the Anexo) get the object, not a reference.
+export const CROSSFIT_CALCULATOR: CalculatorOptions = { bestLoads: {}, canSave: false };
+
 const nameKey = (name: string) => name.trim().toUpperCase().replace(/\s+/g, " ");
 
 // Section headers in free text: "A. 3 RONDAS:", "C. EMOM X 15 MIN".

@@ -6,9 +6,7 @@ import { Slide } from "./DayNav";
 import { DayTitle } from "./DayTitle";
 import { homeHref, prettyLabel } from "./format";
 import { direction } from "./transitions";
-import { WorkoutBlocks } from "./WorkoutBlocks";
-
-import { CROSSFIT_CALCULATOR } from "./CrossfitDays";
+import { CROSSFIT_CALCULATOR, WorkoutBlocks } from "./WorkoutBlocks";
 
 export type CrossfitTab = "entrenamiento" | "anexo";
 

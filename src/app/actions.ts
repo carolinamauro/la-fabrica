@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getAchievements } from "@/lib/achievements-data";
 import { findAthleteByEmail, type Athlete } from "@/lib/athletes";
 import { saveCrossfitLift, saveCrossfitResult, type CrossfitSetsInput, type CrossfitWodInput } from "@/lib/crossfit-save";
 import { FirestoreUnavailable } from "@/lib/firestore";
@@ -111,6 +112,22 @@ export async function saveGoalsAction(input: Goals): Promise<SaveSetsResult> {
   } catch (error) {
     console.error("saveGoalsAction failed", { athleteId: athlete.id, error });
     return { ok: false, error: "No pudimos guardar tus objetivos. Probá de nuevo en un rato." };
+  }
+}
+
+/**
+ * Stores the badges just celebrated on Logros. The page already stores them while rendering, but
+ * the demo can't (its data lives in cookies, which only an action can set), so it would celebrate
+ * them again on every visit. For everyone else it finds nothing new and writes nothing.
+ */
+export async function rememberBadgesAction(): Promise<void> {
+  const session = await getSession();
+  const athlete = session ? await findAthleteByEmail(session.email) : null;
+  if (!athlete) return;
+  try {
+    await getAchievements(athlete, { remember: true });
+  } catch (error) {
+    console.error("rememberBadgesAction failed", { athleteId: athlete.id, error });
   }
 }
 

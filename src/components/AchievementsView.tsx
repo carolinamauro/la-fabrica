@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { saveGoalsAction } from "@/app/actions";
+import { rememberBadgesAction, saveGoalsAction } from "@/app/actions";
 import type { Badge } from "@/lib/achievements";
 import type { AchievementsData } from "@/lib/achievements-data";
 import { MAX_LIFT_GOALS, type Goals } from "@/lib/goals";
@@ -401,6 +401,8 @@ export function AchievementsView({ data }: { data: AchievementsData }) {
       title: first.title,
       detail: rest.length ? `${first.description}. Y también: ${rest.map((b) => b.title).join(", ")}.` : `${first.description}.`,
     });
+    // Celebrated: make sure they're stored, so they aren't new on the next visit.
+    void rememberBadgesAction();
   }, [celebrate, data.fresh]);
 
   return (

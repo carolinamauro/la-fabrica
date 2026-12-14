@@ -9,7 +9,10 @@ const firebaseKeys = createRemoteJWKSet(
   new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"),
 );
 
-export type Session = { email: string; name?: string };
+/** `demo`: the public demo (see lib/demo), which never reads or writes the real sheets or Firestore. */
+export type Session = { email: string; name?: string; demo?: true };
+// A demo visit lasts a day; then the visitor starts a new one from the login page.
+const DEMO_DAYS = 1;
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -33,11 +36,11 @@ export async function verifyFirebaseIdToken(idToken: string): Promise<Session> {
 }
 
 export async function createSessionCookie(session: Session): Promise<string> {
-  return new SignJWT({ name: session.name })
+  return new SignJWT({ name: session.name, ...(session.demo && { demo: true }) })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(session.email)
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_DAYS}d`)
+    .setExpirationTime(`${session.demo ? DEMO_DAYS : SESSION_DAYS}d`)
     .sign(sessionKey());
 }
 
@@ -45,7 +48,10 @@ export async function readSessionCookie(value: string | undefined): Promise<Sess
   if (!value) return null;
   try {
     const { payload } = await jwtVerify(value, sessionKey(), { algorithms: ["HS256"] });
-    return payload.sub ? { email: payload.sub, name: typeof payload.name === "string" ? payload.name : undefined } : null;
+    if (!payload.sub) return null;
+    const session: Session = { email: payload.sub, name: typeof payload.name === "string" ? payload.name : undefined };
+    if (payload.demo === true) session.demo = true;
+    return session;
   } catch {
     return null;
   }
@@ -55,6 +61,15 @@ export async function getSession(): Promise<Session | null> {
   return readSessionCookie((await cookies()).get(SESSION_COOKIE)?.value);
 }
 
+/** Whether this request comes from the public demo (false outside a request). */
+export async function isDemoSession(): Promise<boolean> {
+  try {
+    return (await getSession())?.demo === true;
+  } catch {
+    return false;
+  }
+}
+
 export const sessionCookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
@@ -62,3 +77,5 @@ export const sessionCookieOptions = {
   path: "/",
   maxAge: SESSION_DAYS * 24 * 60 * 60,
 };
+
+export const demoSessionCookieOptions = { ...sessionCookieOptions, maxAge: DEMO_DAYS * 24 * 60 * 60 };

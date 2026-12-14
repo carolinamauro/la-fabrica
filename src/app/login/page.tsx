@@ -1,4 +1,5 @@
 import { LogoMark, Wordmark } from "@/components/Brand";
+import { DemoButton } from "./DemoButton";
 import { LoginButton } from "./LoginButton";
 
 export default function LoginPage() {
@@ -14,8 +15,9 @@ export default function LoginPage() {
         </h1>
         <p className="mt-6 max-w-64 text-lg text-muted short:mt-2">Tu planificación, tus cargas. Todo en un lugar.</p>
       </div>
-      <div className="short:flex-1">
+      <div className="flex flex-col gap-3 short:flex-1">
         <LoginButton />
+        <DemoButton />
       </div>
     </main>
   );

@@ -10,12 +10,32 @@ import { getAvailablePlans } from "@/lib/plans";
 import { saveGoals } from "@/lib/firestore";
 import { MAX_LIFT_GOALS, type Goals } from "@/lib/goals";
 import { ResultError, saveResults, saveRm, type PersonalRecord, type SaveInput } from "@/lib/results";
-import { getSession, SESSION_COOKIE } from "@/lib/session";
+import { DEMO_EMAIL } from "@/lib/demo/data";
+import { createSessionCookie, demoSessionCookieOptions, getSession, isDemoSession, SESSION_COOKIE } from "@/lib/session";
 import { clearSheetCache } from "@/lib/sheets";
 
 export async function signOutAction() {
+  // Leaving the demo also forgets what the visitor tried in it.
+  if (await isDemoSession()) await (await import("@/lib/demo/store")).clearDemoState();
   (await cookies()).delete(SESSION_COOKIE);
   redirect("/login");
+}
+
+/**
+ * "Probar demo": enters as a made-up athlete, without Google. Every read and write of that session
+ * goes to the demo's own data (lib/demo), never to the coach's sheets or Firestore.
+ */
+export async function startDemoAction() {
+  await (await import("@/lib/demo/store")).clearDemoState();
+  (await cookies()).set(SESSION_COOKIE, await createSessionCookie({ email: DEMO_EMAIL, name: "Visitante", demo: true }), demoSessionCookieOptions);
+  redirect("/");
+}
+
+/** Starts the demo over: drops everything the visitor saved in it. */
+export async function resetDemoAction() {
+  if (!(await isDemoSession())) return;
+  await (await import("@/lib/demo/store")).clearDemoState();
+  refresh();
 }
 
 /** Pull to refresh: reads the plan from the sheets again instead of the cached copy, and re-renders. */

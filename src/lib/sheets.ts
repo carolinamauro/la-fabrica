@@ -1,4 +1,11 @@
 import { auth, sheets, type sheets_v4 } from "@googleapis/sheets";
+import { isDemoSession } from "./session";
+
+/**
+ * Every read and write of the Google sheets. In the public demo they go to its made-up workbook
+ * instead (lib/demo/store.ts), so a demo session never reaches the service account.
+ */
+const demo = async () => ((await isDemoSession()) ? import("./demo/store") : null);
 
 // Coach edits show up in the app within this window.
 const CACHE_TTL_MS = 60_000;
@@ -59,7 +66,9 @@ function getClient(): sheets_v4.Sheets {
  * Reads a range as displayed in the sheet (formatted text), cached for CACHE_TTL_MS.
  * `fresh` skips the cached copy (for reads that decide where to write).
  */
-export function readRange(spreadsheetId: string, range: string, { fresh = false } = {}): Promise<Rows> {
+export async function readRange(spreadsheetId: string, range: string, { fresh = false } = {}): Promise<Rows> {
+  const store = await demo();
+  if (store) return store.readRange(range);
   if (fresh) cache.delete(`values:${spreadsheetId}:${range}`);
   return cached(`values:${spreadsheetId}:${range}`, () =>
     getClient()
@@ -73,6 +82,8 @@ export function readRange(spreadsheetId: string, range: string, { fresh = false 
  * parsed), and drops the cached copy so the next read sees them.
  */
 export async function appendRows(spreadsheetId: string, range: string, rows: (string | number)[][]): Promise<void> {
+  const store = await demo();
+  if (store) return store.appendRows(range, rows);
   await getClient().spreadsheets.values.append({
     spreadsheetId,
     range,
@@ -93,6 +104,8 @@ export async function writeCells(
   cachedRange: string,
 ): Promise<void> {
   if (!data.length) return;
+  const store = await demo();
+  if (store) return store.writeCells(data);
   await getClient().spreadsheets.values.batchUpdate({
     spreadsheetId,
     requestBody: { valueInputOption: "USER_ENTERED", data },
@@ -101,7 +114,9 @@ export async function writeCells(
 }
 
 /** For each column of a tab (A, B, C…), whether the coach has hidden it. */
-export function readHiddenColumns(spreadsheetId: string, sheetName: string): Promise<boolean[]> {
+export async function readHiddenColumns(spreadsheetId: string, sheetName: string): Promise<boolean[]> {
+  const store = await demo();
+  if (store) return store.readHiddenColumns();
   return cached(`hidden:${spreadsheetId}:${sheetName}`, () =>
     getClient()
       .spreadsheets.get({
@@ -116,7 +131,9 @@ export function readHiddenColumns(spreadsheetId: string, sheetName: string): Pro
 export type Sharing = { type: string; emailAddress?: string; domain?: string };
 
 /** Who a Drive file is shared with (Drive API v3 permissions), cached for CACHE_TTL_MS. */
-export function readSharing(fileId: string): Promise<Sharing[]> {
+export async function readSharing(fileId: string): Promise<Sharing[]> {
+  const store = await demo();
+  if (store) return store.readSharing();
   return cached(`sharing:${fileId}`, async () => {
     const result: Sharing[] = [];
     let pageToken: string | undefined;

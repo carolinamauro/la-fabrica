@@ -1,6 +1,7 @@
 import { auth } from "@googleapis/sheets";
 import type { CrossfitLog, WodEntry } from "./crossfit-log";
 import { DEFAULT_GOALS, MAX_LIFT_GOALS, type Goals, type Profile } from "./goals";
+import { isDemoSession } from "./session";
 
 /**
  * The athlete's own progress data that the sheets don't have (their goals, and when each badge was
@@ -83,6 +84,8 @@ export class FirestoreUnavailable extends Error {}
 const docPath = (athleteId: string) => `athletes/${encodeURIComponent(athleteId.trim())}`;
 
 async function request<T>(method: "GET" | "PATCH", path: string, body?: unknown, params?: URLSearchParams): Promise<T | undefined> {
+  // The public demo keeps its documents in the visitor's browser instead (lib/demo/store.ts).
+  if (await isDemoSession()) return (await import("./demo/store")).firestoreRequest<T>(method, path, body, params);
   const { auth: googleAuth, base } = client();
   try {
     const authClient = await googleAuth.getClient();

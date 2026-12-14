@@ -13,6 +13,12 @@ describe("session cookie", () => {
     expect(await readSessionCookie(cookie)).toEqual({ email: "ana@test.com", name: "Ana" });
   });
 
+  it("marks only demo sessions as demo", async () => {
+    const demo = await createSessionCookie({ email: "visitante@demo.invalid", demo: true });
+    expect(await readSessionCookie(demo)).toEqual({ email: "visitante@demo.invalid", demo: true });
+    expect((await readSessionCookie(await createSessionCookie({ email: "ana@test.com" })))?.demo).toBeUndefined();
+  });
+
   it("rejects missing, tampered and foreign cookies", async () => {
     const cookie = await createSessionCookie({ email: "ana@test.com" });
     const [header, , signature] = cookie.split(".");

@@ -4,6 +4,7 @@ import { signOutAction } from "@/app/actions";
 import type { Glossary } from "@/lib/glossary";
 import { LogoMark, Wordmark } from "./Brand";
 import { Slide } from "./DayNav";
+import { DemoBanner } from "./DemoBanner";
 import { GlossaryProvider } from "./Glossary";
 import { TimerIcon } from "./icons";
 import { InstallApp } from "./InstallApp";
@@ -61,6 +62,7 @@ export function AppShell({
             </form>
           </div>
         </div>
+        <DemoBanner />
         {nav}
       </header>
 

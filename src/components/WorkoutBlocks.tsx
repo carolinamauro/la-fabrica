@@ -3,6 +3,7 @@ import { timerFromExercise, timerFromText } from "@/lib/timer";
 import type { Block, Exercise } from "@/lib/types";
 import { ExerciseName } from "./ExerciseName";
 import { ExerciseVideoButton } from "./ExerciseVideoButton";
+import { NamesPreview } from "./Glossary";
 import { ChevronIcon, TimerIcon } from "./icons";
 import { LoadCalculator } from "./LoadCalculator";
 import { TimerButton } from "./TimerProvider";
@@ -60,9 +61,10 @@ function blockLabels(title: string): { badge: string; name: string } {
   return { badge: initials || "•", name: title || "Trabajo" };
 }
 
-function preview(block: Block) {
+/** The first names of a block, for its header. */
+function previewNames(block: Block) {
   const names = block.exercises.length ? block.exercises.map((e) => e.name) : block.lines;
-  return names.slice(0, 3).join(" · ");
+  return names.slice(0, 3);
 }
 
 function ExerciseItem({
@@ -178,7 +180,7 @@ export function WorkoutBlocks({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-semibold tracking-widest text-muted uppercase">{name}</span>
-                <span className="line-clamp-2 font-display text-xl leading-tight font-bold uppercase">{preview(block)}</span>
+                <span className="line-clamp-2 font-display text-xl leading-tight font-bold uppercase"><NamesPreview names={previewNames(block)} /></span>
               </span>
               {renderAside?.(block)}
               <ChevronIcon className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" />

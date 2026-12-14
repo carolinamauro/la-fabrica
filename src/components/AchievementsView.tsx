@@ -8,6 +8,7 @@ import type { Badge } from "@/lib/achievements";
 import type { AchievementsData } from "@/lib/achievements-data";
 import { MAX_LIFT_GOALS, type Goals } from "@/lib/goals";
 import { useCelebrate } from "./Celebration";
+import { BilingualName, useTranslate } from "./Glossary";
 import { formatKg, formatMetric, formatShortDate } from "./history-format";
 import { ProgressRing } from "./ProgressRing";
 
@@ -114,6 +115,7 @@ function GoalsCard({ data }: { data: AchievementsData }) {
   const [status, setStatus] = useState<{ kind: "idle" | "saving" | "saved" } | { kind: "error"; message: string }>({ kind: "idle" });
   const dirty = JSON.stringify(goals) !== JSON.stringify(data.goals);
   const names = new Map(data.strengthExercises.map((e) => [e.key, e.name]));
+  const translated = useTranslate();
   const progress = new Map(data.lifts.map((l) => [l.exercise, l]));
   const available = data.strengthExercises.filter((e) => !goals.lifts.some((l) => l.exercise === e.key));
   const categories = [...new Set(available.map((e) => e.category || "Otros"))];
@@ -193,7 +195,7 @@ function GoalsCard({ data }: { data: AchievementsData }) {
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="min-w-0 truncate font-display text-lg font-bold uppercase">
                       {reached && "🎯 "}
-                      {names.get(lift.exercise) ?? lift.exercise}
+                      <BilingualName name={names.get(lift.exercise) ?? lift.exercise} />
                     </span>
                     <span className="shrink-0 font-display font-bold tabular-nums">
                       <span className={reached ? "text-accent" : ""}>{best ? formatKg(best) : "—"}</span>
@@ -237,7 +239,7 @@ function GoalsCard({ data }: { data: AchievementsData }) {
                     .filter((e) => (e.category || "Otros") === category)
                     .map((e) => (
                       <option key={e.key} value={e.key}>
-                        {e.name}
+                        {[translated(e.name), e.name].filter(Boolean).join(" · ")}
                       </option>
                     ))}
                 </optgroup>
@@ -368,7 +370,9 @@ function RecentRecords({ data }: { data: AchievementsData }) {
               🏆
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-display text-lg leading-tight font-bold uppercase">{record.name}</span>
+              <span className="block truncate font-display text-lg leading-tight font-bold uppercase">
+                <BilingualName name={record.name} />
+              </span>
               <span className="text-sm text-muted">
                 {formatShortDate(record.date)} · antes {formatMetric(record.metric, record.previous)}
               </span>

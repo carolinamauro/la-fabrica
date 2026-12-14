@@ -5,6 +5,7 @@ import { PersonalizedView } from "@/components/PersonalizedView";
 import { PlanSwitcher } from "@/components/PlanSwitcher";
 import { getAchievements } from "@/lib/achievements-data";
 import { findAthleteByEmail } from "@/lib/athletes";
+import { getGlossary } from "@/lib/glossary-data";
 import { getPersonalizedPlan } from "@/lib/personalized";
 import { getAvailablePlans, hasHistory } from "@/lib/plans";
 import { getSavedPlan } from "@/lib/results";
@@ -31,7 +32,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     return <CrossfitScreen athlete={athlete} params={params} path="/" nav={<PlanSwitcher plans={["CROSSFIT"]} active="CROSSFIT" history />} />;
   }
 
-  const [plans, plan, achievements] = await Promise.all([
+  const [plans, plan, achievements, glossary] = await Promise.all([
     getAvailablePlans(athlete),
     getPersonalizedPlan(athlete, { week: params.week, day: params.day }),
     // Badges are remembered on the Logros page, where they are celebrated.
@@ -39,13 +40,14 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       console.error("HomePage: achievements unavailable", { athleteId: athlete.id, error });
       return null;
     }),
+    getGlossary(athlete),
   ]);
   // Every day's results at once: switching weeks and days happens on the phone, with no new load.
   const saved = plan
     ? await getSavedPlan(athlete, plan.weeks.flatMap((w) => w.days.map((day) => ({ week: w.week, day }))))
     : { days: {}, bestLoads: {} };
   return (
-    <AppShell name={athlete.firstName} nav={<PlanSwitcher plans={plans} active="PERSONALIZED" history={hasHistory(athlete, plans)} />}>
+    <AppShell name={athlete.firstName} glossary={glossary} nav={<PlanSwitcher plans={plans} active="PERSONALIZED" history={hasHistory(athlete, plans)} />}>
       {plan ? (
         <PersonalizedView
           plan={plan}

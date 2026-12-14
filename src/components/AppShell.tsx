@@ -1,13 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOutAction } from "@/app/actions";
+import type { Glossary } from "@/lib/glossary";
 import { LogoMark, Wordmark } from "./Brand";
 import { Slide } from "./DayNav";
+import { GlossaryProvider } from "./Glossary";
 import { TimerIcon } from "./icons";
 import { InstallApp } from "./InstallApp";
 import { KeepFresh } from "./KeepFresh";
 import { PullToRefresh } from "./PullToRefresh";
 import { TimerButton } from "./TimerProvider";
+
+const NO_GLOSSARY: Glossary = {};
 
 /**
  * Page frame: sticky wordmark bar with sign out (and optional plan tabs under it), content,
@@ -19,6 +23,7 @@ export function AppShell({
   children,
   bottom,
   section = "page",
+  glossary = NO_GLOSSARY,
 }: {
   name?: string;
   nav?: ReactNode;
@@ -26,6 +31,8 @@ export function AppShell({
   bottom?: ReactNode;
   /** Changing it within a page (CrossFit's Entrenamiento / Anexo) slides the content like a new section. */
   section?: string;
+  /** Exercise names in the athlete's language (empty for most athletes). */
+  glossary?: Glossary;
 }) {
   return (
     <div className="mx-auto flex w-full max-w-lg flex-1 flex-col short:max-w-4xl">
@@ -63,7 +70,7 @@ export function AppShell({
         <InstallApp />
         {/* page-in: arriving at a section from another route (through its loading screen) fades it up. */}
         <Slide id={section} className="page-in flex flex-col gap-4">
-          {children}
+          <GlossaryProvider glossary={glossary}>{children}</GlossaryProvider>
         </Slide>
       </main>
 

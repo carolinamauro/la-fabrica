@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ExerciseVideo } from "@/lib/video";
+import { BilingualName } from "./Glossary";
 import { PlayIcon } from "./icons";
 import { Sheet } from "./Sheet";
 
@@ -25,7 +26,9 @@ export function ExerciseVideoButton({ name, video }: { name: string; video: Exer
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="font-display text-sm font-bold tracking-widest text-accent uppercase">Cómo se hace</p>
-              <h2 className="font-display text-2xl leading-tight font-bold uppercase">{name}</h2>
+              <h2 className="font-display text-2xl leading-tight font-bold uppercase">
+                <BilingualName name={name} />
+              </h2>
             </div>
             <button
               type="button"

@@ -2,6 +2,9 @@ import { getMasterSpreadsheetId, readRange } from "./sheets";
 
 export type PlanType = "PERSONALIZED" | "CROSSFIT";
 
+/** Also the header of its column in the master CATALOGO_EJERCICIOS. ZH: Simplified Chinese. */
+export type Language = "ZH";
+
 export type Athlete = {
   id: string;
   firstName: string;
@@ -12,6 +15,8 @@ export type Athlete = {
   spreadsheetId?: string;
   /** From the `Peso` column; stored with each result as PESO_CORPORAL. */
   bodyWeightKg?: number;
+  /** From the `Idioma` column: exercise names are also shown in it. Empty (Spanish) for most. */
+  language?: Language;
 };
 
 const ATHLETES_RANGE = "ATLETAS!A:Z";
@@ -45,6 +50,7 @@ export function parseAthletes(rows: string[][]): Athlete[] {
     status: col("ESTADO"),
     file: col("ARCHIVO"),
     weight: col("PESO"),
+    language: col("IDIOMA"),
   };
   if (idx.id < 0 || idx.email < 0 || idx.type < 0 || idx.status < 0) {
     throw new Error("ATLETAS tab is missing one of the columns ID, Mail, Tipo, Estado");
@@ -66,6 +72,7 @@ export function parseAthletes(rows: string[][]): Athlete[] {
         planType,
         spreadsheetId: spreadsheetIdFromUrl(row[idx.file] ?? ""),
         bodyWeightKg: weight > 0 ? weight : undefined,
+        language: normalize(row[idx.language]) === "ZH" ? "ZH" : undefined,
       },
     ];
   });

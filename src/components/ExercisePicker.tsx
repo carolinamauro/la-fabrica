@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ExerciseHistory } from "@/lib/history";
+import { BilingualName, useTranslate } from "./Glossary";
 import { formatShortDate } from "./history-format";
 import { ChevronIcon } from "./icons";
 import { Sheet } from "./Sheet";
@@ -18,9 +19,11 @@ const focusQuietly = (input: HTMLInputElement | null) => input?.focus({ preventS
 export function ExercisePicker({ items, selected, onSelect }: { items: PickerItem[]; selected: PickerItem; onSelect: (key: string) => void }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const translated = useTranslate();
 
+  // Also by the name in the athlete's language ("深蹲" finds BACK SQUAT).
   const terms = fold(query).split(/\s+/).filter(Boolean);
-  const matches = items.filter((item) => terms.every((t) => fold(`${item.name} ${item.category}`).includes(t)));
+  const matches = items.filter((item) => terms.every((t) => fold(`${item.name} ${item.category} ${translated(item.name) ?? ""}`).includes(t)));
   const groups = new Map<string, PickerItem[]>();
   for (const item of matches) {
     const group = item.category || "Otros";
@@ -44,7 +47,9 @@ export function ExercisePicker({ items, selected, onSelect }: { items: PickerIte
       >
         <span className="min-w-0 flex-1">
           <span className="block font-display text-sm font-bold tracking-[0.2em] text-accent uppercase">Ejercicio</span>
-          <span className="block truncate font-display text-3xl leading-tight font-extrabold uppercase">{selected.name}</span>
+          <span className="block truncate font-display text-3xl leading-tight font-extrabold uppercase">
+            <BilingualName name={selected.name} />
+          </span>
         </span>
         <ChevronIcon className="size-6 shrink-0 text-muted" />
       </button>
@@ -89,7 +94,7 @@ export function ExercisePicker({ items, selected, onSelect }: { items: PickerIte
                       }`}
                     >
                       <span className={`min-w-0 flex-1 font-display text-lg font-bold uppercase ${item.days ? "" : "text-muted"}`}>
-                        {item.name}
+                        <BilingualName name={item.name} />
                       </span>
                       <span className="shrink-0 text-sm text-muted tabular-nums">
                         {item.lastAt ? formatShortDate(item.lastAt) : "Sin registros"}

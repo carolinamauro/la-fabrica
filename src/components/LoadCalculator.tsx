@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { saveRmAction } from "@/app/actions";
 import { effortFromTarget, formatEffort, formatKg, loadFor, parseEffort, type Effort } from "@/lib/effort";
+import { BilingualName } from "./Glossary";
 import { Sheet } from "./Sheet";
 
 type Props = {
@@ -98,7 +99,9 @@ export function LoadCalculator({ name, target, reps, bestLoad, canSave }: Props)
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="font-display text-sm font-bold tracking-widest text-accent uppercase">Calcular peso</p>
-              <h2 className="font-display text-2xl leading-tight font-bold uppercase">{name}</h2>
+              <h2 className="font-display text-2xl leading-tight font-bold uppercase">
+                <BilingualName name={name} />
+              </h2>
             </div>
             <button
               type="button"

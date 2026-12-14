@@ -42,6 +42,17 @@ describe("parseAthletes", () => {
     expect(athletes).toEqual([]);
   });
 
+  it("reads the Idioma column: ZH turns on Chinese, anything else (or none) leaves Spanish", () => {
+    const athletes = parseAthletes([
+      [...HEADER, "Idioma"],
+      [...row("ATL010", "zh@test.com", "FUERZA", "ACTIVO"), " zh "],
+      [...row("ATL011", "es@test.com", "FUERZA", "ACTIVO"), ""],
+      [...row("ATL012", "en@test.com", "FUERZA", "ACTIVO"), "EN"],
+    ]);
+    expect(athletes.map((a) => a.language)).toEqual(["ZH", undefined, undefined]);
+    expect(parseAthletes([HEADER, row("ATL013", "a@test.com", "FUERZA", "ACTIVO")])[0].language).toBeUndefined();
+  });
+
   it("finds columns by header name, not position", () => {
     const [athlete] = parseAthletes([
       ["Estado", "Mail", "ID", "Tipo"],

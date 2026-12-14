@@ -5,6 +5,7 @@ import { HISTORY_COOKIE } from "@/components/history-format";
 import { HistoryView } from "@/components/HistoryView";
 import { PlanSwitcher } from "@/components/PlanSwitcher";
 import { findAthleteByEmail } from "@/lib/athletes";
+import { getGlossary } from "@/lib/glossary-data";
 import { defaultExercise } from "@/lib/history";
 import { getHistory } from "@/lib/history-data";
 import { getAvailablePlans, hasHistory } from "@/lib/plans";
@@ -24,14 +25,19 @@ export default async function HistoryPage() {
   const athlete = session ? await findAthleteByEmail(session.email) : null;
   if (!athlete) redirect("/");
 
-  const [plans, history, cookieStore] = await Promise.all([getAvailablePlans(athlete), getHistory(athlete), cookies()]);
+  const [plans, history, cookieStore, glossary] = await Promise.all([
+    getAvailablePlans(athlete),
+    getHistory(athlete),
+    cookies(),
+    getGlossary(athlete),
+  ]);
   // Results come from the athlete's own file (REGISTRO_PLANIFICACION) or their CrossFit log.
   if (!hasHistory(athlete, plans)) redirect("/");
   const remembered = cookieStore.get(HISTORY_COOKIE)?.value;
   const initial = history && defaultExercise(history, decode(remembered));
 
   return (
-    <AppShell name={athlete.firstName} nav={<PlanSwitcher plans={plans} active="HISTORY" history />}>
+    <AppShell name={athlete.firstName} glossary={glossary} nav={<PlanSwitcher plans={plans} active="HISTORY" history />}>
       {history?.length && initial ? (
         <HistoryView history={history} initial={initial} />
       ) : (
